@@ -2,397 +2,789 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HiKaka & HeyKaka — 48kHz WAV Recorder</title>
-  <!-- JSZip for creating the exact folder structure and ZIP file in-browser -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Biswas Tech · HiKaka & HeyKaka Recorder</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
-      --bg: #f4f7f6;
-      --card: #ffffff;
-      --primary: #1b6b53;
-      --primary-hover: #14523f;
-      --danger: #d93838;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --radius: 16px;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .container { max-width: 720px; margin: 0 auto; }
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-      margin-bottom: 16px;
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* App Header */
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #0f172a;
+      font-size: 1rem;
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-text span {
+      font-size: 0.72rem;
+      color: var(--accent);
+      display: block;
+    }
+    .lang-pill {
+      font-size: 0.72rem;
+      background: var(--surface);
       border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-weight: 600;
     }
-    h1 { margin: 0 0 4px; font-size: 1.4rem; color: var(--primary); }
-    p.sub { margin: 0 0 16px; font-size: 0.9rem; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(16, 185, 129, 0.14);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+    p.desc {
+      margin: 0 0 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Form Fields */
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
     input, select {
-      width: 100%; padding: 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 0.95rem;
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
     }
-    .zip-preview {
-      margin-top: 12px; padding: 10px; background: #edf5f2;
-      border-radius: 8px; font-size: 0.88rem; color: var(--primary); font-weight: 600;
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .zip-box {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      word-break: break-all;
+      margin-top: 8px;
+      font-weight: 600;
     }
-    .progress-bar-wrap {
-      width: 100%; height: 10px; background: var(--border);
-      border-radius: 99px; overflow: hidden; margin: 10px 0 6px;
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, background 0.2s;
     }
-    .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.25s; }
-    .group-title {
-      font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--muted); margin: 18px 0 8px; font-weight: 700;
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: #052e16;
     }
-    .folder-box {
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; margin-bottom: 12px; background: #fafcfc;
+    .btn-primary:hover { background: var(--primary-dark); color: #fff; }
+    .btn-secondary {
+      background: var(--surface-light);
+      color: var(--text);
     }
-    .folder-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px; font-weight: 700; font-size: 0.95rem;
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
-    .folder-header small { font-weight: 500; color: var(--muted); }
-    .clip-row {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 8px 10px; background: #fff; border: 1px solid var(--border);
-      border-radius: 8px; margin-bottom: 6px;
+
+    /* Progress Bar */
+    .prog-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
     }
-    .clip-row.done { border-color: #86c7b2; background: #f2fbf8; }
-    .clip-label { font-size: 0.9rem; font-weight: 600; min-width: 150px; }
-    .clip-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    button {
-      border: none; border-radius: 7px; padding: 7px 14px; font-size: 0.85rem;
-      font-weight: 600; cursor: pointer; transition: 0.15s;
+    .prog-track {
+      height: 8px;
+      background: #0f172a;
+      border-radius: 99px;
+      overflow: hidden;
     }
-    .btn-rec { background: var(--primary); color: #fff; }
-    .btn-rec:hover { background: var(--primary-hover); }
-    .btn-stop { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
-    .btn-download {
-      width: 100%; padding: 14px; font-size: 1rem;
-      background: var(--primary); color: #fff; margin-top: 8px;
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.3s ease;
     }
-    .btn-download:disabled { background: #cbd5e1; cursor: not-allowed; }
-    audio { height: 32px; max-width: 210px; }
-    .status-text { font-size: 0.82rem; color: var(--muted); }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.65; } 100% { opacity: 1; } }
+
+    /* Recording Prompt Box */
+    .prompt-box {
+      text-align: center;
+      padding: 20px 14px;
+      background: #0f172a;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    .folder-tag {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .prompt-word {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 6px 0;
+    }
+    .prompt-style {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .prompt-bn {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    /* Visualizer */
+    canvas#visualizer {
+      width: 100%;
+      height: 54px;
+      display: block;
+      margin: 10px 0 6px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .timer {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .timer.recording { color: var(--danger); }
+
+    /* Big Round Mic Button */
+    .mic-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 14px;
+    }
+    .mic-btn {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 4px solid rgba(16, 185, 129, 0.35);
+      background: var(--primary);
+      color: #052e16;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+      transition: all 0.2s;
+    }
+    .mic-btn.recording {
+      background: var(--danger);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fff;
+      animation: pulseRing 1.2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    audio {
+      width: 100%;
+      height: 40px;
+      margin: 8px 0 12px;
+      border-radius: 10px;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .dot {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .dot.active { border-color: var(--accent); color: var(--accent); }
+    .dot.done { background: rgba(16, 185, 129, 0.2); border-color: var(--primary); color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
 
-<div class="container">
   <!-- Header -->
-  <div class="card">
-    <h1>HiKaka & HeyKaka Recorder</h1>
-    <p class="sub">Records 38 clips across 10 folders as 48 kHz WAV and downloads your ready-to-upload ZIP.</p>
+  <header>
+    <div class="brand">
+      <div class="logo-badge">BT</div>
+      <div class="brand-text">
+        <h1>Biswas Tech</h1>
+        <span>Voice Data Studio · 48kHz WAV</span>
+      </div>
+    </div>
+    <div class="lang-pill">38 Clips · 10 Folders</div>
+  </header>
 
-    <!-- User Details -->
-    <div class="grid">
-      <div>
-        <label for="uName">Name</label>
+  <main>
+    <!-- STEP 1: USER DETAILS -->
+    <section id="step1" class="card">
+      <span class="step-badge">Step 1 of 3</span>
+      <h2>Contributor Details</h2>
+      <p class="desc">আপনার সঠিক তথ্য দিন। এটি দিয়ে অটোমেটিক সঠিক ZIP ফাইলের নাম তৈরি হবে।</p>
+
+      <div class="field">
+        <label for="uName">Full Name (নাম)</label>
         <input id="uName" type="text" placeholder="e.g. Aria" oninput="updateZipPreview()" />
       </div>
-      <div>
-        <label for="uAge">Age</label>
-        <input id="uAge" type="number" min="1" max="120" placeholder="e.g. 23" oninput="updateZipPreview()" />
+      <div class="field">
+        <label for="uAge">Age (বয়স)</label>
+        <input id="uAge" type="number" min="5" max="100" placeholder="e.g. 23" oninput="updateZipPreview()" />
       </div>
-      <div>
-        <label for="uGender">Gender</label>
+      <div class="field">
+        <label for="uGender">Gender (লিঙ্গ)</label>
         <select id="uGender" onchange="updateZipPreview()">
-          <option value="">Select gender</option>
+          <option value="">Select gender / নির্বাচন করুন</option>
           <option value="Female">Female</option>
           <option value="Male">Male</option>
           <option value="Other">Other</option>
         </select>
       </div>
-      <div>
-        <label for="uCountry">Country</label>
-        <input id="uCountry" type="text" placeholder="e.g. Australia" oninput="updateZipPreview()" />
+      <div class="field">
+        <label for="uCountry">Country (দেশ)</label>
+        <input id="uCountry" type="text" placeholder="e.g. India" oninput="updateZipPreview()" />
       </div>
-    </div>
-    <div class="zip-preview" id="zipPreview">
-      ZIP filename: Name,Age,Gender,Country.zip
-    </div>
-  </div>
 
-  <!-- Progress & Recording Section -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>Recording Progress</strong>
-      <span id="progressText" class="status-text">0 / 38 clips recorded</span>
-    </div>
-    <div class="progress-bar-wrap">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
-    <p class="sub" style="margin-bottom:0;">
-      Tip: Record each phrase once, clearly, in a quiet room. Re-record any clip anytime before downloading.
-    </p>
+      <div class="zip-box" id="zipPreview">
+        ZIP: Name,Age,Gender,Country.zip
+      </div>
 
-    <div id="foldersContainer"></div>
+      <button class="btn btn-primary" style="margin-top:14px;" onclick="goToStudio()">
+        Start Recording (শুরু করুন) →
+      </button>
+    </section>
 
-    <button id="downloadBtn" class="btn-download" disabled onclick="downloadZip()">
-      Download ZIP (Complete all 38 clips)
-    </button>
-    <p id="zipStatus" class="status-text" style="text-align:center; margin-top:8px;"></p>
-  </div>
-</div>
-
-<script>
-  // Exact folder structure & clip counts from the HiKaka & HeyKaka guide
-  const STRUCTURE = [
-    { group: "GROUP A · HIKAKA", folder: "01_Hi_only",      prompt: "Say: Hi",               count: 2 },
-    { group: "GROUP A · HIKAKA", folder: "02_KaKa_only",    prompt: "Say: KaKa",             count: 2 },
-    { group: "GROUP A · HIKAKA", folder: "03_HiKaka_normal",prompt: "Say: HiKaka (normal)",  count: 5 },
-    { group: "GROUP A · HIKAKA", folder: "04_HiKaka_fast",  prompt: "Say: HiKaka (fast)",    count: 5 },
-    { group: "GROUP A · HIKAKA", folder: "05_HiKaka_low",   prompt: "Say: HiKaka (low)",     count: 5 },
-
-    { group: "GROUP B · HEYKAKA", folder: "06_Hey_only",      prompt: "Say: Hey",               count: 2 },
-    { group: "GROUP B · HEYKAKA", folder: "07_KaKa_only",     prompt: "Say: KaKa",              count: 2 },
-    { group: "GROUP B · HEYKAKA", folder: "08_HeyKaka_normal",prompt: "Say: HeyKaka (normal)",  count: 5 },
-    { group: "GROUP B · HEYKAKA", folder: "09_HeyKaka_fast",  prompt: "Say: HeyKaka (fast)",    count: 5 },
-    { group: "GROUP B · HEYKAKA", folder: "10_HeyKaka_low",   prompt: "Say: HeyKaka (low)",     count: 5 },
-  ];
-
-  const TOTAL_CLIPS = STRUCTURE.reduce((sum, item) => sum + item.count, 0); // 38
-  const recordings = {}; // key: "folder/1.wav" -> Blob
-
-  let audioCtx = null;
-  let mediaStream = null;
-  let processor = null;
-  let inputSource = null;
-  let pcmChunks = [];
-  let activeKey = null;
-
-  function sanitizePart(val, fallback) {
-    const clean = (val || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
-    return clean || fallback;
-  }
-
-  function getZipFilename() {
-    const name = sanitizePart(document.getElementById("uName").value, "Name");
-    const age = sanitizePart(document.getElementById("uAge").value, "Age");
-    const gender = sanitizePart(document.getElementById("uGender").value, "Gender");
-    const country = sanitizePart(document.getElementById("uCountry").value, "Country");
-    return `${name},${age},${gender},${country}.zip`;
-  }
-
-  function updateZipPreview() {
-    document.getElementById("zipPreview").textContent = "ZIP filename: " + getZipFilename();
-  }
-
-  function renderUI() {
-    const container = document.getElementById("foldersContainer");
-    let lastGroup = "";
-    container.innerHTML = "";
-
-    STRUCTURE.forEach(item => {
-      if (item.group !== lastGroup) {
-        lastGroup = item.group;
-        const gEl = document.createElement("div");
-        gEl.className = "group-title";
-        gEl.textContent = item.group;
-        container.appendChild(gEl);
-      }
-
-      const box = document.createElement("div");
-      box.className = "folder-box";
-      box.innerHTML = `
-        <div class="folder-header">
-          <span>📁 ${item.folder}</span>
-          <small>${item.count} clips · ${item.prompt}</small>
+    <!-- STEP 2: RECORDING STUDIO -->
+    <section id="step2" class="hidden">
+      <div class="card">
+        <div class="prog-header">
+          <span id="progLabel">0 / 38 Recorded</span>
+          <span id="clipCounter">Clip 1 of 38</span>
         </div>
-      `;
+        <div class="prog-track">
+          <div class="prog-fill" id="progFill"></div>
+        </div>
 
-      for (let i = 1; i <= item.count; i++) {
-        const key = `${item.folder}/${i}.wav`;
-        const row = document.createElement("div");
-        row.className = "clip-row";
-        row.id = `row-${CSS.escape(key)}`;
-        row.innerHTML = `
-          <div class="clip-label">${i}.wav <span class="status-text" id="st-${item.folder}-${i}">(pending)</span></div>
-          <div class="clip-actions">
-            <audio id="aud-${item.folder}-${i}" controls style="display:none;"></audio>
-            <button class="btn-rec" id="btn-${item.folder}-${i}" onclick="toggleRecord('${item.folder}', ${i})">Record</button>
-          </div>
-        `;
-        box.appendChild(row);
+        <div class="prompt-box">
+          <div class="folder-tag" id="pFolder">GROUP A · 01_Hi_only / 1.wav</div>
+          <div class="prompt-style" id="pStyle">Normal Voice</div>
+          <div class="prompt-word" id="pWord">Hi</div>
+          <div class="prompt-bn" id="pBn">শুধু "Hi" (হাই) স্পষ্টভাবে ১ বার বলুন।</div>
+        </div>
+
+        <canvas id="visualizer" width="420" height="54"></canvas>
+        <div class="timer" id="recTimer">00:00</div>
+
+        <div class="mic-wrap">
+          <button id="micBtn" class="mic-btn" onclick="toggleRecord()">
+            <span id="micIcon" style="font-size:1.5rem;">🎙️</span>
+            <span id="micText">REC</span>
+          </button>
+        </div>
+
+        <audio id="previewAudio" controls class="hidden"></audio>
+
+        <div class="nav-row">
+          <button class="btn btn-secondary" onclick="prevClip()">← Previous</button>
+          <button class="btn btn-primary" id="nextBtn" onclick="nextClip()">Next →</button>
+        </div>
+      </div>
+
+      <!-- Quick Jump Grid -->
+      <div class="card" style="padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.85rem;">Quick Jump (সব ক্লিপ)</strong>
+          <button class="btn-secondary" style="border:none; border-radius:8px; padding:5px 10px; font-size:0.75rem; cursor:pointer;" onclick="showStep(1)">Edit Info</button>
+        </div>
+        <div class="mini-grid" id="jumpGrid"></div>
+      </div>
+
+      <button id="finishBtn" class="btn btn-primary hidden" onclick="showStep(3)">
+        All 38 Done! Proceed to Download ZIP →
+      </button>
+    </section>
+
+    <!-- STEP 3: DOWNLOAD ZIP -->
+    <section id="step3" class="card hidden">
+      <span class="step-badge">Step 3 of 3</span>
+      <h2>Ready to Download! 🎉</h2>
+      <p class="desc">সব ৩৮টি ক্লিপ 48 kHz mono WAV ফরম্যাটে ১০টি ফোল্ডারে সাজানো হয়েছে। নিচের বাটনে ক্লিক করে ZIP ফাইলটি ডাউনলোড করুন।</p>
+
+      <div class="zip-box" id="finalZipName" style="margin-bottom:14px;"></div>
+
+      <button class="btn btn-primary" id="downloadZipBtn" onclick="generateAndDownloadZip()">
+        ⬇️ Download ZIP File
+      </button>
+      <p id="zipStatus" style="text-align:center; font-size:0.82rem; color:var(--muted); margin-top:10px;"></p>
+
+      <button class="btn btn-secondary" style="margin-top:8px;" onclick="showStep(2)">
+        ← Back to Recordings
+      </button>
+    </section>
+  </main>
+
+  <footer>
+    Powered by <strong>Biswas Tech</strong> · Contact:
+    <a href="mailto:biswastecx@gmail.com">biswastecx@gmail.com</a>
+  </footer>
+
+  <script>
+    // Exact folder structure & 38 clips from the guide
+    const STRUCTURE = [
+      { group: "GROUP A · HIKAKA", folder: "01_Hi_only",       word: "Hi",      style: "Normal",      count: 2, bn: 'শুধু "Hi" (হাই) স্পষ্টভাবে ১ বার বলুন।' },
+      { group: "GROUP A · HIKAKA", folder: "02_KaKa_only",     word: "KaKa",    style: "Normal",      count: 2, bn: 'শুধু "KaKa" (কাকা) স্পষ্টভাবে ১ বার বলুন।' },
+      { group: "GROUP A · HIKAKA", folder: "03_HiKaka_normal", word: "HiKaka",  style: "Normal Speed",count: 5, bn: 'স্বাভাবিক স্পিডে "HiKaka" (হাইকাকা) ১ বার বলুন।' },
+      { group: "GROUP A · HIKAKA", folder: "04_HiKaka_fast",   word: "HiKaka",  style: "Fast Speed",  count: 5, bn: 'একটু দ্রুত "HiKaka" (হাইকাকা) ১ বার বলুন।' },
+      { group: "GROUP A · HIKAKA", folder: "05_HiKaka_low",    word: "HiKaka",  style: "Low / Soft",  count: 5, bn: 'একটু নিচু স্বরে বা আস্তে "HiKaka" ১ বার বলুন।' },
+
+      { group: "GROUP B · HEYKAKA", folder: "06_Hey_only",       word: "Hey",     style: "Normal",      count: 2, bn: 'শুধু "Hey" (হে) স্পষ্টভাবে ১ বার বলুন।' },
+      { group: "GROUP B · HEYKAKA", folder: "07_KaKa_only",      word: "KaKa",    style: "Normal",      count: 2, bn: 'শুধু "KaKa" (কাকা) স্পষ্টভাবে ১ বার বলুন।' },
+      { group: "GROUP B · HEYKAKA", folder: "08_HeyKaka_normal", word: "HeyKaka", style: "Normal Speed",count: 5, bn: 'স্বাভাবিক স্পিডে "HeyKaka" (হেকাকা) ১ বার বলুন।' },
+      { group: "GROUP B · HEYKAKA", folder: "09_HeyKaka_fast",   word: "HeyKaka", style: "Fast Speed",  count: 5, bn: 'একটু দ্রুত "HeyKaka" (হেকাকা) ১ বার বলুন।' },
+      { group: "GROUP B · HEYKAKA", folder: "10_HeyKaka_low",    word: "HeyKaka", style: "Low / Soft",  count: 5, bn: 'একটু নিচু স্বরে বা আস্তে "HeyKaka" ১ বার বলুন।' },
+    ];
+
+    const CLIPS = [];
+    STRUCTURE.forEach(s => {
+      for (let i = 1; i <= s.count; i++) {
+        CLIPS.push({ ...s, num: i, key: `${s.folder}/${i}.wav` });
       }
-
-      container.appendChild(box);
     });
-  }
 
-  function updateProgress() {
-    const done = Object.keys(recordings).length;
-    document.getElementById("progressText").textContent = `${done} / ${TOTAL_CLIPS} clips recorded`;
-    document.getElementById("progressBar").style.width = `${(done / TOTAL_CLIPS) * 100}%`;
-    const btn = document.getElementById("downloadBtn");
-    if (done === TOTAL_CLIPS) {
-      btn.disabled = false;
-      btn.textContent = `Download ${getZipFilename()}`;
-    } else {
-      btn.disabled = true;
-      btn.textContent = `Download ZIP (${TOTAL_CLIPS - done} clips remaining)`;
+    const recordings = {};
+    let currentIdx = 0;
+
+    // Audio state
+    let isRecording = false;
+    let audioCtx, mediaStream, processor, inputSource, analyser, rafId;
+    let pcmChunks = [];
+    let timerInterval, recSeconds = 0;
+
+    function sanitize(val, fallback) {
+      return (val || "").trim().replace(/[^a-zA-Z0-9_-]/g, "") || fallback;
     }
-  }
 
-  // Convert Float32 PCM chunks to a 48 kHz, 16-bit mono WAV Blob
-  function encodeWav48k(chunks, inputSampleRate) {
-    // Merge chunks
-    let totalLen = chunks.reduce((s, c) => s + c.length, 0);
-    let merged = new Float32Array(totalLen);
-    let offset = 0;
-    for (let c of chunks) { merged.set(c, offset); offset += c.length; }
+    function getZipFilename() {
+      const n = sanitize(document.getElementById("uName").value, "Name");
+      const a = sanitize(document.getElementById("uAge").value, "Age");
+      const g = sanitize(document.getElementById("uGender").value, "Gender");
+      const c = sanitize(document.getElementById("uCountry").value, "Country");
+      return `${n},${a},${g},${c}.zip`;
+    }
 
-    // Simple linear resample to 48000 Hz if mic sample rate differs
-    const targetRate = 48000;
-    let samples = merged;
-    if (inputSampleRate !== targetRate) {
-      const ratio = inputSampleRate / targetRate;
-      const newLen = Math.round(merged.length / ratio);
-      samples = new Float32Array(newLen);
-      for (let i = 0; i < newLen; i++) {
-        const pos = i * ratio;
-        const idx = Math.floor(pos);
-        const frac = pos - idx;
-        const s0 = merged[idx] || 0;
-        const s1 = merged[idx + 1] || s0;
-        samples[i] = s0 + frac * (s1 - s0);
+    function updateZipPreview() {
+      const name = getZipFilename();
+      document.getElementById("zipPreview").textContent = `ZIP: ${name}`;
+      document.getElementById("finalZipName").textContent = `ZIP File: ${name}`;
+    }
+
+    function showStep(step) {
+      ["step1", "step2", "step3"].forEach((id, i) => {
+        document.getElementById(id).classList.toggle("hidden", i + 1 !== step);
+      });
+      if (step === 2) renderCurrentClip();
+      if (step === 3) updateZipPreview();
+    }
+
+    function goToStudio() {
+      const n = document.getElementById("uName").value.trim();
+      const a = document.getElementById("uAge").value.trim();
+      const g = document.getElementById("uGender").value.trim();
+      const c = document.getElementById("uCountry").value.trim();
+      if (!n || !a || !g || !c) {
+        alert("Please fill in Name, Age, Gender, and Country first.");
+        return;
+      }
+      showStep(2);
+    }
+
+    function renderJumpGrid() {
+      const grid = document.getElementById("jumpGrid");
+      grid.innerHTML = "";
+      CLIPS.forEach((clip, idx) => {
+        const d = document.createElement("div");
+        d.className = "dot" + (idx === currentIdx ? " active" : "") + (recordings[clip.key] ? " done" : "");
+        d.textContent = idx + 1;
+        d.onclick = () => {
+          if (isRecording) return alert("Stop recording first.");
+          currentIdx = idx;
+          renderCurrentClip();
+        };
+        grid.appendChild(d);
+      });
+    }
+
+    function renderCurrentClip() {
+      const clip = CLIPS[currentIdx];
+      document.getElementById("pFolder").textContent = `${clip.group} · ${clip.folder} / ${clip.num}.wav`;
+      document.getElementById("pStyle").textContent = clip.style;
+      document.getElementById("pWord").textContent = clip.word;
+      document.getElementById("pBn").textContent = clip.bn;
+      document.getElementById("clipCounter").textContent = `Clip ${currentIdx + 1} of ${CLIPS.length}`;
+
+      const aud = document.getElementById("previewAudio");
+      if (recordings[clip.key]) {
+        aud.src = URL.createObjectURL(recordings[clip.key]);
+        aud.classList.remove("hidden");
+        document.getElementById("micText").textContent = "RE-REC";
+      } else {
+        aud.classList.add("hidden");
+        aud.removeAttribute("src");
+        document.getElementById("micText").textContent = "REC";
+      }
+
+      const done = Object.keys(recordings).length;
+      document.getElementById("progLabel").textContent = `${done} / ${CLIPS.length} Recorded`;
+      document.getElementById("progFill").style.width = `${(done / CLIPS.length) * 100}%`;
+      document.getElementById("finishBtn").classList.toggle("hidden", done !== CLIPS.length);
+
+      renderJumpGrid();
+    }
+
+    function prevClip() {
+      if (isRecording) return alert("Stop recording first.");
+      if (currentIdx > 0) { currentIdx--; renderCurrentClip(); }
+    }
+
+    function nextClip() {
+      if (isRecording) return alert("Stop recording first.");
+      if (currentIdx < CLIPS.length - 1) {
+        currentIdx++;
+        renderCurrentClip();
+      } else if (Object.keys(recordings).length === CLIPS.length) {
+        showStep(3);
       }
     }
 
-    // Build WAV header + 16-bit PCM data
-    const buffer = new ArrayBuffer(44 + samples.length * 2);
-    const view = new DataView(buffer);
-    const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+    function drawVisualizer() {
+      const canvas = document.getElementById("visualizer");
+      const ctx = canvas.getContext("2d");
+      const bufferLength = analyser.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
 
-    writeStr(0, "RIFF");
-    view.setUint32(4, 36 + samples.length * 2, true);
-    writeStr(8, "WAVE");
-    writeStr(12, "fmt ");
-    view.setUint32(16, 16, true);            // PCM chunk size
-    view.setUint16(20, 1, true);             // PCM format
-    view.setUint16(22, 1, true);             // Mono (1 channel)
-    view.setUint32(24, targetRate, true);    // 48000 Hz
-    view.setUint32(28, targetRate * 2, true);// Byte rate
-    view.setUint16(32, 2, true);             // Block align
-    view.setUint16(34, 16, true);            // Bits per sample
-    writeStr(36, "data");
-    view.setUint32(40, samples.length * 2, true);
-
-    let p = 44;
-    for (let i = 0; i < samples.length; i++, p += 2) {
-      const s = Math.max(-1, Math.min(1, samples[i]));
-      view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-    }
-    return new Blob([buffer], { type: "audio/wav" });
-  }
-
-  async function toggleRecord(folder, num) {
-    const key = `${folder}/${num}.wav`;
-    const btn = document.getElementById(`btn-${folder}-${num}`);
-    const st = document.getElementById(`st-${folder}-${num}`);
-    const aud = document.getElementById(`aud-${folder}-${num}`);
-    const row = document.getElementById(`row-${CSS.escape(key)}`);
-
-    // Stop active recording if clicking the same button
-    if (activeKey === key) {
-      const inputRate = audioCtx.sampleRate;
-      processor.disconnect();
-      inputSource.disconnect();
-      mediaStream.getTracks().forEach(t => t.stop());
-
-      const wavBlob = encodeWav48k(pcmChunks, inputRate);
-      recordings[key] = wavBlob;
-
-      aud.src = URL.createObjectURL(wavBlob);
-      aud.style.display = "inline-block";
-      btn.textContent = "Re-record";
-      btn.className = "btn-rec";
-      st.textContent = "✓ saved";
-      row.classList.add("done");
-
-      activeKey = null;
-      pcmChunks = [];
-      updateProgress();
-      return;
-    }
-
-    // Prevent starting another while one is recording
-    if (activeKey !== null) {
-      alert("Please stop the current recording first.");
-      return;
-    }
-
-    try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      inputSource = audioCtx.createMediaStreamSource(mediaStream);
-      processor = audioCtx.createScriptProcessor(4096, 1, 1);
-      pcmChunks = [];
-
-      processor.onaudioprocess = e => {
-        pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
-      };
-
-      inputSource.connect(processor);
-      processor.connect(audioCtx.destination);
-
-      activeKey = key;
-      btn.textContent = "Stop";
-      btn.className = "btn-stop";
-      st.textContent = "● recording...";
-    } catch (err) {
-      alert("Microphone access denied or unavailable: " + err.message);
-    }
-  }
-
-  async function downloadZip() {
-    const name = document.getElementById("uName").value.trim();
-    const age = document.getElementById("uAge").value.trim();
-    const gender = document.getElementById("uGender").value.trim();
-    const country = document.getElementById("uCountry").value.trim();
-
-    if (!name || !age || !gender || !country) {
-      alert("Please fill in Name, Age, Gender, and Country before downloading.");
-      return;
-    }
-
-    const zipStatus = document.getElementById("zipStatus");
-    zipStatus.textContent = "Packaging 10 folders and 38 WAV files...";
-
-    const zip = new JSZip();
-    STRUCTURE.forEach(item => {
-      const folderObj = zip.folder(item.folder);
-      for (let i = 1; i <= item.count; i++) {
-        const key = `${item.folder}/${i}.wav`;
-        if (recordings[key]) {
-          folderObj.file(`${i}.wav`, recordings[key]);
+      function render() {
+        if (!isRecording) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        rafId = requestAnimationFrame(render);
+        analyser.getByteFrequencyData(dataArray);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const barW = (canvas.width / bufferLength) * 2.5;
+        let x = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          const barH = (dataArray[i] / 255) * canvas.height;
+          ctx.fillStyle = "#10b981";
+          ctx.fillRect(x, canvas.height - barH, barW, barH);
+          x += barW + 1;
         }
       }
-    });
+      render();
+    }
 
-    const content = await zip.generateAsync({ type: "blob" });
-    const zipFilename = getZipFilename();
+    function encodeWav48k(chunks, inputSampleRate) {
+      const totalLen = chunks.reduce((s, c) => s + c.length, 0);
+      const merged = new Float32Array(totalLen);
+      let off = 0;
+      for (let c of chunks) { merged.set(c, off); off += c.length; }
 
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(content);
-    a.download = zipFilename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+      const targetRate = 48000;
+      let samples = merged;
+      if (inputSampleRate !== targetRate) {
+        const ratio = inputSampleRate / targetRate;
+        const newLen = Math.round(merged.length / ratio);
+        samples = new Float32Array(newLen);
+        for (let i = 0; i < newLen; i++) {
+          const pos = i * ratio;
+          const idx = Math.floor(pos);
+          const frac = pos - idx;
+          const s0 = merged[idx] || 0;
+          const s1 = merged[idx + 1] || s0;
+          samples[i] = s0 + frac * (s1 - s0);
+        }
+      }
 
-    zipStatus.textContent = `Downloaded: ${zipFilename}`;
-  }
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const wStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
 
-  renderUI();
-  updateZipPreview();
-</script>
+      wStr(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      wStr(8, "WAVE");
+      wStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      wStr(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+
+      let p = 44;
+      for (let i = 0; i < samples.length; i++, p += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    async function toggleRecord() {
+      const micBtn = document.getElementById("micBtn");
+      const micText = document.getElementById("micText");
+      const micIcon = document.getElementById("micIcon");
+      const timerEl = document.getElementById("recTimer");
+
+      if (isRecording) {
+        isRecording = false;
+        clearInterval(timerInterval);
+        cancelAnimationFrame(rafId);
+
+        const rate = audioCtx.sampleRate;
+        processor.disconnect();
+        inputSource.disconnect();
+        mediaStream.getTracks().forEach(t => t.stop());
+
+        const wavBlob = encodeWav48k(pcmChunks, rate);
+        recordings[CLIPS[currentIdx].key] = wavBlob;
+
+        micBtn.classList.remove("recording");
+        micIcon.textContent = "🎙️";
+        micText.textContent = "RE-REC";
+        timerEl.classList.remove("recording");
+        timerEl.textContent = "Saved ✓";
+
+        renderCurrentClip();
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        inputSource = audioCtx.createMediaStreamSource(mediaStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        processor = audioCtx.createScriptProcessor(4096, 1, 1);
+
+        pcmChunks = [];
+        processor.onaudioprocess = e => {
+          pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        };
+
+        inputSource.connect(analyser);
+        inputSource.connect(processor);
+        processor.connect(audioCtx.destination);
+
+        isRecording = true;
+        recSeconds = 0;
+        timerEl.textContent = "00:00";
+        timerEl.classList.add("recording");
+        timerInterval = setInterval(() => {
+          recSeconds++;
+          const m = String(Math.floor(recSeconds / 60)).padStart(2, "0");
+          const s = String(recSeconds % 60).padStart(2, "0");
+          timerEl.textContent = `${m}:${s}`;
+        }, 1000);
+
+        micBtn.classList.add("recording");
+        micIcon.textContent = "⏹️";
+        micText.textContent = "STOP";
+        drawVisualizer();
+      } catch (err) {
+        alert("Microphone access denied: " + err.message);
+      }
+    }
+
+    async function generateAndDownloadZip() {
+      const status = document.getElementById("zipStatus");
+      status.textContent = "Packaging 10 folders & 38 WAV files...";
+
+      const zip = new JSZip();
+      STRUCTURE.forEach(item => {
+        const folder = zip.folder(item.folder);
+        for (let i = 1; i <= item.count; i++) {
+          const key = `${item.folder}/${i}.wav`;
+          if (recordings[key]) {
+            folder.file(`${i}.wav`, recordings[key]);
+          }
+        }
+      });
+
+      const blob = await zip.generateAsync({ type: "blob" });
+      const filename = getZipFilename();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      status.textContent = `Downloaded: ${filename}`;
+    }
+
+    updateZipPreview();
+  </script>
 </body>
 </html>
